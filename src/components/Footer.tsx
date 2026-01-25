@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 
 export function Footer() {
   return (
@@ -10,19 +10,19 @@ export function Footer() {
               <h5>Информация</h5>
               <ul className="nav flex-column">
                 <li className="nav-item">
-                  <Link to="/about" className="nav-link">
+                  <NavLink to="/about" className="nav-link">
                     О магазине
-                  </Link>
+                  </NavLink>
                 </li>
                 <li className="nav-item">
-                  <Link to="/catalog" className="nav-link">
+                  <NavLink to="/items" className="nav-link">
                     Каталог
-                  </Link>
+                  </NavLink>
                 </li>
                 <li className="nav-item">
-                  <Link to="/contacts" className="nav-link">
+                  <NavLink to="/contacts" className="nav-link">
                     Контакты
-                  </Link>
+                  </NavLink>
                 </li>
               </ul>
             </section>

@@ -127,6 +127,7 @@ section {
   position: relative;
   width: 30px;
   height: 30px;
+  margin-bottom: 40px;
 }
 .preloader span {
   border: 0;
@@ -292,9 +293,14 @@ section {
   display: block;
 }
 
+.nav-link {
+  cursor: pointer;
+}
+
 /* Bootstrap */
 .nav-link.active {
   color: #ff0000;
+  cursor: pointer;
 }
 
 h2,

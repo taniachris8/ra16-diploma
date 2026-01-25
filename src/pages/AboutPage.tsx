@@ -1,15 +1,6 @@
-import { Navigation } from "../components/Navigation";
-import { Banner } from "../components/Banner";
-import { Footer } from "../components/Footer";
-
 export function AboutPage() {
   return (
     <>
-      <main className="container">
-        <div className="row">
-          <div className="col">
-            <Navigation />
-            <Banner />
             <section className="top-sales">
               <h2 className="text-center">О магазине</h2>
               <p>
@@ -56,10 +47,6 @@ export function AboutPage() {
                 телефона, и мы поможем вам определиться с покупкой.
               </p>
             </section>
-            <Footer />
-          </div>
-        </div>
-      </main>
     </>
   );
 }

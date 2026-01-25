@@ -1,6 +1,20 @@
-import { Link, NavLink } from "react-router";
+import { NavLink } from "react-router";
+import { useState, useRef, useEffect } from "react";
 
 export function Navigation() {
+  const [searchForm, setSearchForm] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleSearchIconToggle = () => {
+    setSearchForm((prev) => !prev);
+  };
+
+  useEffect(() => {
+    if (searchForm) {
+      inputRef.current?.focus();
+    }
+  }, [searchForm]);
+
   return (
     <>
       <header className="container">
@@ -12,13 +26,13 @@ export function Navigation() {
               </NavLink>
               <div className="collapse navbar-collapse" id="navbarMain">
                 <ul className="navbar-nav mr-auto">
-                  <li className="nav-item active">
+                  <li className="nav-item">
                     <NavLink className="nav-link" to="/">
                       Главная
                     </NavLink>
                   </li>
                   <li className="nav-item">
-                    <NavLink className="nav-link" to="/catalog">
+                    <NavLink className="nav-link" to="/items">
                       Каталог
                     </NavLink>
                   </li>
@@ -37,20 +51,27 @@ export function Navigation() {
                   <div className="header-controls-pics">
                     <div
                       data-id="search-expander"
-                      className="header-controls-pic header-controls-search"></div>
+                      className="header-controls-pic header-controls-search"
+                      onClick={handleSearchIconToggle}></div>
                     {/* Do programmatic navigation on click to /cart.html  */}
-                    <Link to="/cart" className="link">
+                    <NavLink to="/cart" className="link">
                       <div className="header-controls-pic header-controls-cart">
                         <div className="header-controls-cart-full">1</div>
                         <div className="header-controls-cart-menu"></div>
                       </div>
-                    </Link>
+                    </NavLink>
                   </div>
-                  <form
-                    data-id="search-form"
-                    className="header-controls-search-form form-inline invisible">
-                    <input className="form-control" placeholder="Поиск" />
-                  </form>
+                  {searchForm && (
+                    <form
+                      data-id="search-form"
+                      className="header-controls-search-form form-inline">
+                      <input
+                        ref={inputRef}
+                        className="form-control"
+                        placeholder="Поиск"
+                      />
+                    </form>
+                  )}
                 </div>
               </div>
             </nav>

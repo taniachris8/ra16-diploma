@@ -1,15 +1,6 @@
-import { Banner } from "../components/Banner";
-import { Footer } from "../components/Footer";
-import { Navigation } from "../components/Navigation";
-
 export function ContactsPage() {
   return (
     <>
-      <main className="container">
-        <div className="row">
-          <div className="col">
-            <Navigation />
-            <Banner />
             <section className="top-sales">
               <h2 className="text-center">Контакты</h2>
               <p>
@@ -26,10 +17,6 @@ export function ContactsPage() {
                 <a href="mailto:office@bosanoga.ru">office@bosanoga.ru</a>
               </p>
             </section>
-            <Footer />
-          </div>
-        </div>
-      </main>
     </>
   );
 }
