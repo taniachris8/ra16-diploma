@@ -6,11 +6,21 @@ export type ItemType = {
   images: string[]
 };
 
-export type ItemsType = ItemType[];
+export type ItemsType = {
+  status: "idle" | "loading" | "succeeded" | "failed";
+  data: ItemType[];
+  offset: number;
+};
 
 export type TopSalesType = ItemType[];
 
+export type CategoryType = {
+  id: number;
+  title: string;
+};
+
 export type CategoriesType = {
-    id: number;
-    title: string
-}[]
+  data: CategoryType[];
+  status: string;
+  categoryId: number;
+};

@@ -1,14 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
-import type { ItemsType } from "../../itemsTypes";
+import type { ItemType } from "../../itemsTypes";
+import type { PayloadAction } from "@reduxjs/toolkit";
 
 interface ItemsState {
   status: "idle" | "loading" | "succeeded" | "failed";
-  data: ItemsType;
+  data: ItemType[];
+  offset: number;
 }
 
 const initialState: ItemsState = {
   status: "idle",
   data: [],
+  offset: 0,
 };
 
 const itemsSlice = createSlice({
@@ -17,18 +20,48 @@ const itemsSlice = createSlice({
   reducers: {
     getItemsListRequired: (state) => {
       state.status = "loading";
+      state.data = [];
+      state.offset = 0;
     },
-    getItemsListSuccess: (state, action) => {
-      state.data = action.payload;
+    getItemsListLoadMore: (state) => {
+      state.status = "loading";
+    },
+    getItemsListSuccess: (state, action: PayloadAction<ItemType[]>) => {
+      state.data = [...state.data, ...action.payload];
+      state.offset += action.payload.length;
       state.status = "succeeded";
     },
     getItemsListFailure: (state) => {
       state.status = "failed";
     },
+    getItemsByCategoryRequired: (state) => {
+      state.status = "loading";
+      state.data = [];
+      state.offset = 0;
+    },
+    getItemsByCategoryLoadMore: (state) => {
+      state.status = "loading";
+    },
+    getItemsByCategorySuccess: (state, action: PayloadAction<ItemType[]>) => {
+      state.data = [...state.data, ...action.payload];
+      state.offset += action.payload.length;
+      state.status = "succeeded";
+    },
+    getItemsByCategoryFailure: (state) => {
+      state.status = "failed";
+    },
   },
 });
 
-export const { getItemsListRequired, getItemsListSuccess, getItemsListFailure } =
-  itemsSlice.actions;
+export const {
+  getItemsListRequired,
+  getItemsListLoadMore,
+  getItemsListSuccess,
+  getItemsListFailure,
+  getItemsByCategoryRequired,
+  getItemsByCategoryLoadMore,
+  getItemsByCategorySuccess,
+  getItemsByCategoryFailure,
+} = itemsSlice.actions;
 
 export default itemsSlice.reducer;

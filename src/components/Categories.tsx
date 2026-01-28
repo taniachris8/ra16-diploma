@@ -1,44 +1,36 @@
-import type { CategoriesType } from "../itemsTypes";
-
+import type { CategoriesType, CategoryType } from "../itemsTypes";
+import { useDispatch } from "react-redux";
+import { setChosenCategoryId } from "../state/reducers/categoriesSlice";
 
 type CategoriesProps = {
   categories: CategoriesType;
-  chosenCategoryId: number;
-  setChosenCategoryId: React.Dispatch<React.SetStateAction<number>>;
-  
 };
-export function Categories({
-  categories,
-  chosenCategoryId,
-    setChosenCategoryId,
-  
-}: CategoriesProps) {
 
+export function Categories({ categories }: CategoriesProps) {
+  const dispatch = useDispatch();
 
   return (
     <>
-      {categories.length > 0 && (
+      {categories.data.length > 0 && (
         <ul className="catalog-categories nav justify-content-center">
           <li className="nav-item">
             <span
-              onClick={() => setChosenCategoryId(0)}
+              onClick={() => dispatch(setChosenCategoryId(0))}
               className={
-                chosenCategoryId === 0 ? "nav-link active" : "nav-link"
+                categories.categoryId === 0 ? "nav-link active" : "nav-link"
               }>
               Все
             </span>
           </li>
-          {categories.map((category) => (
+          {categories.data.map((category: CategoryType) => (
             <li key={category.id} className="nav-item">
               <span
                 className={
-                  chosenCategoryId === category.id
+                  categories.categoryId === category.id
                     ? "nav-link active"
                     : "nav-link"
                 }
-                onClick={
-                    (() =>  setChosenCategoryId(category.id) )
-                }>
+                onClick={() => dispatch(setChosenCategoryId(category.id))}>
                 {category.title}
               </span>
             </li>

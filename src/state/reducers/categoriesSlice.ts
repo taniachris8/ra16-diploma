@@ -1,20 +1,25 @@
 import { createSlice } from "@reduxjs/toolkit";
-import type { CategoriesType } from "../../itemsTypes";
+import type { CategoryType } from "../../itemsTypes";
 
-interface ItemsState {
+interface CategoriesState {
   status: "idle" | "loading" | "succeeded" | "failed";
-  data: CategoriesType;
+  data: CategoryType[];
+  categoryId: number;
 }
 
-const initialState: ItemsState = {
+const initialState: CategoriesState = {
   status: "idle",
   data: [],
+  categoryId: 0,
 };
 
 const categoriesSlice = createSlice({
   name: "categories",
   initialState,
   reducers: {
+    setChosenCategoryId: (state, action) => {
+      state.categoryId = action.payload;
+    },
     getCategoriesListRequired: (state) => {
       state.status = "loading";
     },
@@ -29,6 +34,7 @@ const categoriesSlice = createSlice({
 });
 
 export const {
+  setChosenCategoryId,
   getCategoriesListRequired,
   getCategoriesListSuccess,
   getCategoriesListFailure,

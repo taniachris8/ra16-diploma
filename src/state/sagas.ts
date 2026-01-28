@@ -1,8 +1,14 @@
-import { all, call, put, takeLatest } from "redux-saga/effects";
+import { all, call, put, takeLatest, select } from "redux-saga/effects";
+
 import {
   getItemsListRequired,
+  getItemsListLoadMore,
   getItemsListSuccess,
   getItemsListFailure,
+  getItemsByCategoryRequired,
+  getItemsByCategoryLoadMore,
+  getItemsByCategorySuccess,
+  getItemsByCategoryFailure,
 } from "./reducers/itemsSlice";
 import {
   getCategoriesListRequired,
@@ -10,26 +16,53 @@ import {
   getCategoriesListFailure,
 } from "./reducers/categoriesSlice";
 
-import type{ CategoriesType, ItemsType } from "../itemsTypes";
+import type { CategoryType, ItemType } from "../itemsTypes";
 
-import { fetchCategories, fetchItems } from "../api/itemsAPI";
+import {
+  fetchCategories,
+  fetchItems,
+  fetchItemsByCategory,
+} from "../api/itemsAPI";
 
-function* workGetItemsListFetch() {
+function* workGetItemsFetch() {
+  const offset: number = yield select((state) => state.items.offset);
+  const categoryId: number = yield select(
+    (state) => state.categories.categoryId,
+  );
+  
   try {
-    const data: ItemsType = yield call(fetchItems);
-    yield put(getItemsListSuccess(data));
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (error) {
-    yield put(getItemsListFailure());
+    const data: ItemType[] =
+      categoryId === 0
+        ? yield call(fetchItems, offset)
+        : yield call(fetchItemsByCategory, categoryId, offset);
+
+    yield put(
+      categoryId === 0
+        ? getItemsListSuccess(data)
+        : getItemsByCategorySuccess(data),
+    );
+  } catch {
+    yield put(
+      categoryId === 0 ? getItemsListFailure() : getItemsByCategoryFailure(),
+    );
   }
 }
+
 function* itemsSaga() {
-  yield takeLatest(getItemsListRequired.type, workGetItemsListFetch);
+  yield takeLatest(
+    [
+      getItemsListRequired.type,
+      getItemsListLoadMore.type,
+      getItemsByCategoryRequired.type,
+      getItemsByCategoryLoadMore.type,
+    ],
+    workGetItemsFetch,
+  );
 }
 
 function* workGetCategoriesFetch() {
   try {
-    const data: CategoriesType = yield call(fetchCategories);
+    const data: CategoryType[] = yield call(fetchCategories);
     yield put(getCategoriesListSuccess(data));
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {

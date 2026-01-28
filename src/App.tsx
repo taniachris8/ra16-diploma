@@ -5,12 +5,7 @@ import { Footer } from "./components/Footer";
 import { Navigation } from "./components/Navigation";
 import { Outlet } from "react-router";
 
-
-
 function App() {
- 
-  
- 
   return (
     <>
       <main className="container">
@@ -18,10 +13,7 @@ function App() {
           <div className="col">
             <Navigation />
             <Banner />
-            <Outlet
-              
-              
-            />
+            <Outlet />
             <Footer />
           </div>
         </div>
