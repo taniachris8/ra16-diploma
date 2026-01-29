@@ -20,14 +20,14 @@ const categoriesSlice = createSlice({
     setChosenCategoryId: (state, action) => {
       state.categoryId = action.payload;
     },
-    getCategoriesListRequired: (state) => {
+    getCategoriesRequired: (state) => {
       state.status = "loading";
     },
-    getCategoriesListSuccess: (state, action) => {
+    getCategoriesSuccess: (state, action) => {
       state.data = action.payload;
       state.status = "succeeded";
     },
-    getCategoriesListFailure: (state) => {
+    getCategoriesFailure: (state) => {
       state.status = "failed";
     },
   },
@@ -35,9 +35,9 @@ const categoriesSlice = createSlice({
 
 export const {
   setChosenCategoryId,
-  getCategoriesListRequired,
-  getCategoriesListSuccess,
-  getCategoriesListFailure,
+  getCategoriesRequired,
+  getCategoriesSuccess,
+  getCategoriesFailure,
 } = categoriesSlice.actions;
 
 export default categoriesSlice.reducer;

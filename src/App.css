@@ -191,12 +191,14 @@ section {
 .catalog-item-size {
   display: inline-block;
   padding: 0 10px;
+  cursor: pointer;
 }
 
 .catalog-item-size.selected {
   background: #727e86;
   border-radius: 15px;
   color: #fff;
+  cursor: pointer;
 }
 
 .catalog-search-form {
@@ -317,4 +319,8 @@ h2,
 .btn-outline-primary:hover {
   background-color: #727e86;
   border-color: #727e86;
+}
+
+.warning-message {
+  color: orange;
 }

@@ -1,12 +1,35 @@
-import { NavLink } from "react-router";
 import { useState, useRef, useEffect } from "react";
+import { NavLink, useNavigate } from "react-router";
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "../state/store";
+import {
+  clearSearch,
+  setSearchTerm,
+  startSearch,
+} from "../state/reducers/itemsSlice";
 
 export function Navigation() {
   const [searchForm, setSearchForm] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const searchTerm = useSelector((state: RootState) => state.items.searchTerm);
 
   const handleSearchIconToggle = () => {
     setSearchForm((prev) => !prev);
+  };
+
+  const handleSubmitSearchForm = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (searchTerm.trim()) {
+      navigate("/items");
+      dispatch(startSearch());
+    } else {
+      handleSearchIconToggle();
+      dispatch(clearSearch());
+    }
   };
 
   useEffect(() => {
@@ -56,7 +79,7 @@ export function Navigation() {
                     {/* Do programmatic navigation on click to /cart.html  */}
                     <NavLink to="/cart" className="link">
                       <div className="header-controls-pic header-controls-cart">
-                        <div className="header-controls-cart-full">1</div>
+                        {/* <div className="header-controls-cart-full">1</div> */}
                         <div className="header-controls-cart-menu"></div>
                       </div>
                     </NavLink>
@@ -64,11 +87,16 @@ export function Navigation() {
                   {searchForm && (
                     <form
                       data-id="search-form"
-                      className="header-controls-search-form form-inline">
+                      className="header-controls-search-form form-inline"
+                      onSubmit={handleSubmitSearchForm}>
                       <input
                         ref={inputRef}
                         className="form-control"
                         placeholder="Поиск"
+                        value={searchTerm}
+                        onChange={(e) =>
+                          dispatch(setSearchTerm(e.target.value))
+                        }
                       />
                     </form>
                   )}

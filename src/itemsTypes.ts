@@ -3,7 +3,7 @@ export type ItemType = {
   category: number;
   title: string;
   price: number;
-  images: string[]
+  images: string[];
 };
 
 export type ItemsType = {
@@ -23,4 +23,21 @@ export type CategoriesType = {
   data: CategoryType[];
   status: string;
   categoryId: number;
+};
+
+export type ItemDetailsType = {
+  id: number;
+  category: number;
+  title: string;
+  images: string[];
+  sku: string;
+  manufacturer: string;
+  color: string;
+  material: string;
+  reason: string;
+  season: string;
+  heelSize: string;
+  price: number;
+  oldPrice: number;
+  sizes: { size: string; available: boolean }[];
 };

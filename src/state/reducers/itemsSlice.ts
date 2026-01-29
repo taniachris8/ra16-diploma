@@ -6,62 +6,65 @@ interface ItemsState {
   status: "idle" | "loading" | "succeeded" | "failed";
   data: ItemType[];
   offset: number;
+  searchTerm: string;
+  isSearchActive: boolean;
 }
 
 const initialState: ItemsState = {
   status: "idle",
   data: [],
   offset: 0,
+  searchTerm: "",
+  isSearchActive: false,
 };
 
 const itemsSlice = createSlice({
   name: "items",
   initialState,
   reducers: {
-    getItemsListRequired: (state) => {
+    startSearch: (state) => {
+      state.isSearchActive = true;
       state.status = "loading";
       state.data = [];
       state.offset = 0;
     },
-    getItemsListLoadMore: (state) => {
-      state.status = "loading";
+    clearSearch: (state) => {
+      state.searchTerm = "";
+      state.isSearchActive = false;
+      state.status = "idle";
+      state.data = [];
+      state.offset = 0;
     },
-    getItemsListSuccess: (state, action: PayloadAction<ItemType[]>) => {
-      state.data = [...state.data, ...action.payload];
-      state.offset += action.payload.length;
-      state.status = "succeeded";
+    setSearchTerm: (state, action) => {
+      state.searchTerm = action.payload;
     },
-    getItemsListFailure: (state) => {
-      state.status = "failed";
-    },
-    getItemsByCategoryRequired: (state) => {
+    getItemsRequired: (state) => {
       state.status = "loading";
       state.data = [];
       state.offset = 0;
     },
-    getItemsByCategoryLoadMore: (state) => {
+    getItemsLoadMore: (state) => {
       state.status = "loading";
     },
-    getItemsByCategorySuccess: (state, action: PayloadAction<ItemType[]>) => {
+    getItemsSuccess: (state, action: PayloadAction<ItemType[]>) => {
       state.data = [...state.data, ...action.payload];
       state.offset += action.payload.length;
       state.status = "succeeded";
     },
-    getItemsByCategoryFailure: (state) => {
+    getItemsFailure: (state) => {
       state.status = "failed";
     },
   },
 });
 
 export const {
-  getItemsListRequired,
-  getItemsListLoadMore,
-  getItemsListSuccess,
-  getItemsListFailure,
-  getItemsByCategoryRequired,
-  getItemsByCategoryLoadMore,
-  getItemsByCategorySuccess,
-  getItemsByCategoryFailure,
+  startSearch,
+  clearSearch,
+  setSearchTerm,
+  getItemsRequired,
+  getItemsLoadMore,
+  getItemsSuccess,
+  getItemsFailure,
 } = itemsSlice.actions;
 
 export default itemsSlice.reducer;

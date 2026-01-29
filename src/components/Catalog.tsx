@@ -1,29 +1,40 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "../state/store";
+import {
+  getItemsLoadMore,
+  getItemsRequired,
+} from "../state/reducers/itemsSlice";
+import { getCategoriesRequired } from "../state/reducers/categoriesSlice";
 import { Preloader } from "./Preloader";
-import type { ItemsType, CategoriesType } from "../itemsTypes";
 import { ItemCard } from "./ItemCard";
 import { Categories } from "./Categories";
-import { useDispatch } from "react-redux";
-import {
-  getItemsListLoadMore,
-  getItemsByCategoryLoadMore,
-} from "../state/reducers/itemsSlice";
 
 type CatalogProps = {
-  items: ItemsType;
-  categories: CategoriesType;
   children?: React.ReactNode;
 };
 
-export function Catalog({ children, items, categories }: CatalogProps) {
+export function Catalog({ children }: CatalogProps) {
   const dispatch = useDispatch();
 
+  const items = useSelector((state: RootState) => state.items);
+  const categories = useSelector((state: RootState) => state.categories);
+  const isSearchActive = useSelector(
+    (state: RootState) => state.items.isSearchActive,
+  );
+
   const loadMore = () => {
-    if (categories.categoryId === 0) {
-      dispatch(getItemsListLoadMore());
-    } else {
-      dispatch(getItemsByCategoryLoadMore());
-    }
+    dispatch(getItemsLoadMore());
   };
+
+  useEffect(() => {
+    dispatch(getCategoriesRequired());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (categories.status !== "succeeded") return;
+    dispatch(getItemsRequired());
+  }, [categories.categoryId, categories.status, dispatch]);
 
   return (
     <>
@@ -31,6 +42,13 @@ export function Catalog({ children, items, categories }: CatalogProps) {
         <h2 className="text-center">Каталог</h2>
         {children}
         {categories.data.length > 0 && <Categories categories={categories} />}
+        {isSearchActive &&
+          items.status === "succeeded" &&
+          items.data.length === 0 && (
+            <p className="warning-message">
+              По вашему запросу ничего не найдено
+            </p>
+          )}
         {items.status === "loading" && <Preloader />}
         {items.data.length > 0 && (
           <div className="row">

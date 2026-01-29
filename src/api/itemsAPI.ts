@@ -1,5 +1,10 @@
 import axios from "axios";
-import type { ItemsType, CategoryType, TopSalesType } from "../itemsTypes";
+import type {
+  ItemType,
+  CategoryType,
+  TopSalesType,
+  ItemDetailsType,
+} from "../itemsTypes";
 
 const BASE_URL = "https://ra16-diploma-1.onrender.com/api/";
 
@@ -13,29 +18,46 @@ export const fetchCategories = async (): Promise<CategoryType[]> => {
   return response.data;
 };
 
-export const fetchItems = async (offset: number): Promise<ItemsType> => {
+export const fetchItems = async (offset: number): Promise<ItemType[]> => {
   const response = await axios.get(BASE_URL + `items?offset=${offset}`);
   return response.data;
 };
 
 export const fetchItemsByCategory = async (
-  categoryId: number, offset: number
-): Promise<ItemsType> => {
+  categoryId: number,
+  offset: number,
+): Promise<ItemType[]> => {
   const response = await axios.get(
     BASE_URL + `items?categoryId=${categoryId}&offset=${offset}`,
   );
   return response.data;
 };
 
-// export const fetchMoreItems = async (offset: number): Promise<ItemsType> => {
-//   const response = await axios.get(BASE_URL + `items?offset=${offset}`);
-//   return response.data;
-// };
+export const fetchSearchedItems = async (
+  searchItem: string,
+  offset: number,
+): Promise<ItemType[]> => {
+  const response = await axios.get(
+    BASE_URL + `items?q=${searchItem}&offset=${offset}`,
+  );
+  return response.data;
+};
 
-// export const fetchMoreItemsByCategory = async (
-//     categoryId: number,
-//     offset: number
-// ): Promise<ItemsType> => {
-//   const response = await axios.get(BASE_URL + `items?categoryId=${categoryId}&offset=${offset}`);
-//   return response.data;
-// };
+export const fetchSearchedItemsByCategory = async (
+  searchItem: string,
+  categoryId: number,
+  offset: number,
+): Promise<ItemType[]> => {
+  const response = await axios.get(
+    BASE_URL +
+      `items?q=${searchItem}&categoryId=${categoryId}&offset=${offset}`,
+  );
+  return response.data;
+};
+
+export const fetchItemDetails = async (
+  id: string,
+): Promise<ItemDetailsType> => {
+  const response = await axios.get(BASE_URL + `items/${id}`);
+  return response.data;
+};

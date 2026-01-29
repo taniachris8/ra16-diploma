@@ -1,19 +1,16 @@
 import { all, call, put, takeLatest, select } from "redux-saga/effects";
 
 import {
-  getItemsListRequired,
-  getItemsListLoadMore,
-  getItemsListSuccess,
-  getItemsListFailure,
-  getItemsByCategoryRequired,
-  getItemsByCategoryLoadMore,
-  getItemsByCategorySuccess,
-  getItemsByCategoryFailure,
+  startSearch,
+  getItemsRequired,
+  getItemsLoadMore,
+  getItemsSuccess,
+  getItemsFailure,
 } from "./reducers/itemsSlice";
 import {
-  getCategoriesListRequired,
-  getCategoriesListSuccess,
-  getCategoriesListFailure,
+  getCategoriesRequired,
+  getCategoriesSuccess,
+  getCategoriesFailure,
 } from "./reducers/categoriesSlice";
 
 import type { CategoryType, ItemType } from "../itemsTypes";
@@ -22,6 +19,8 @@ import {
   fetchCategories,
   fetchItems,
   fetchItemsByCategory,
+  fetchSearchedItems,
+  fetchSearchedItemsByCategory,
 } from "../api/itemsAPI";
 
 function* workGetItemsFetch() {
@@ -29,33 +28,40 @@ function* workGetItemsFetch() {
   const categoryId: number = yield select(
     (state) => state.categories.categoryId,
   );
-  
-  try {
-    const data: ItemType[] =
-      categoryId === 0
-        ? yield call(fetchItems, offset)
-        : yield call(fetchItemsByCategory, categoryId, offset);
+  const searchTerm: string = yield select((state) => state.items.searchTerm);
+  const isSearchActive: boolean = yield select(
+    (state) => state.items.isSearchActive,
+  );
 
-    yield put(
-      categoryId === 0
-        ? getItemsListSuccess(data)
-        : getItemsByCategorySuccess(data),
-    );
+  try {
+    let data: ItemType[];
+
+    if (isSearchActive) {
+      data =
+        categoryId === 0
+          ? yield call(fetchSearchedItems, searchTerm, offset)
+          : yield call(
+              fetchSearchedItemsByCategory,
+              searchTerm,
+              categoryId,
+              offset,
+            );
+    } else {
+      data =
+        categoryId === 0
+          ? yield call(fetchItems, offset)
+          : yield call(fetchItemsByCategory, categoryId, offset);
+    }
+
+    yield put(getItemsSuccess(data));
   } catch {
-    yield put(
-      categoryId === 0 ? getItemsListFailure() : getItemsByCategoryFailure(),
-    );
+    yield put(getItemsFailure());
   }
 }
 
 function* itemsSaga() {
   yield takeLatest(
-    [
-      getItemsListRequired.type,
-      getItemsListLoadMore.type,
-      getItemsByCategoryRequired.type,
-      getItemsByCategoryLoadMore.type,
-    ],
+    [getItemsRequired.type, getItemsLoadMore.type, startSearch.type],
     workGetItemsFetch,
   );
 }
@@ -63,15 +69,15 @@ function* itemsSaga() {
 function* workGetCategoriesFetch() {
   try {
     const data: CategoryType[] = yield call(fetchCategories);
-    yield put(getCategoriesListSuccess(data));
+    yield put(getCategoriesSuccess(data));
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    yield put(getCategoriesListFailure());
+    yield put(getCategoriesFailure());
   }
 }
 
 function* categoriesSaga() {
-  yield takeLatest(getCategoriesListRequired.type, workGetCategoriesFetch);
+  yield takeLatest(getCategoriesRequired.type, workGetCategoriesFetch);
 }
 
 export default function* rootSaga() {

@@ -1,8 +1,9 @@
+import { Link } from "react-router";
 import type { ItemType } from "../itemsTypes";
 
 type ItemProps = {
-    item: ItemType
-}
+  item: ItemType;
+};
 
 export function ItemCard({ item }: ItemProps) {
   return (
@@ -17,9 +18,9 @@ export function ItemCard({ item }: ItemProps) {
           <div className="card-body">
             <p className="card-text">{item.title}</p>
             <p className="card-text">{item.price} руб.</p>
-            <a href="/products/1.html" className="btn btn-outline-primary">
+            <Link to={`/items/${item.id}`} className="btn btn-outline-primary">
               Заказать
-            </a>
+            </Link>
           </div>
         </div>
       </div>
