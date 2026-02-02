@@ -22,7 +22,7 @@ export type CategoryType = {
 export type CategoriesType = {
   data: CategoryType[];
   status: string;
-  categoryId: number;
+  categoryId: number | null;
 };
 
 export type ItemDetailsType = {
@@ -40,4 +40,20 @@ export type ItemDetailsType = {
   price: number;
   oldPrice: number;
   sizes: { size: string; available: boolean }[];
+};
+
+export type CartItem = ItemDetailsType & {
+  count: number;
+  selectedSize: string;
+};
+
+export type CartItems = {
+  id: number;
+  count: number;
+  price: number;
+}[];
+
+export type OwnerType = {
+  phone: string;
+  address: string;
 };

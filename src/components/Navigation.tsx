@@ -15,6 +15,8 @@ export function Navigation() {
   const navigate = useNavigate();
 
   const searchTerm = useSelector((state: RootState) => state.items.searchTerm);
+  const cart = useSelector((state: RootState) => state.cart.data);
+  const count = cart.reduce((acc, item) => acc + item.count, 0);
 
   const handleSearchIconToggle = () => {
     setSearchForm((prev) => !prev);
@@ -76,10 +78,13 @@ export function Navigation() {
                       data-id="search-expander"
                       className="header-controls-pic header-controls-search"
                       onClick={handleSearchIconToggle}></div>
-                    {/* Do programmatic navigation on click to /cart.html  */}
                     <NavLink to="/cart" className="link">
                       <div className="header-controls-pic header-controls-cart">
-                        {/* <div className="header-controls-cart-full">1</div> */}
+                        {count > 0 && (
+                          <div className="header-controls-cart-full">
+                            {count}
+                          </div>
+                        )}
                         <div className="header-controls-cart-menu"></div>
                       </div>
                     </NavLink>

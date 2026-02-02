@@ -321,6 +321,15 @@ h2,
   border-color: #727e86;
 }
 
+.error-message {
+  color: red;
+  margin-top: 10px;
+}
+
 .warning-message {
   color: orange;
+}
+
+.success-message {
+  color: green;
 }

@@ -4,7 +4,9 @@ import type {
   CategoryType,
   TopSalesType,
   ItemDetailsType,
-} from "../itemsTypes";
+  OwnerType,
+  CartItems,
+} from "../types";
 
 const BASE_URL = "https://ra16-diploma-1.onrender.com/api/";
 
@@ -59,5 +61,14 @@ export const fetchItemDetails = async (
   id: string,
 ): Promise<ItemDetailsType> => {
   const response = await axios.get(BASE_URL + `items/${id}`);
+  return response.data;
+};
+
+export const postOrder = async (
+  owner: OwnerType,
+  items: CartItems,
+): Promise<unknown> => {
+  const newOrder = { owner, items };
+  const response = await axios.post(BASE_URL + "order", newOrder);
   return response.data;
 };

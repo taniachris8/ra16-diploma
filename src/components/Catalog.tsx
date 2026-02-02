@@ -41,7 +41,15 @@ export function Catalog({ children }: CatalogProps) {
       <section className="catalog">
         <h2 className="text-center">Каталог</h2>
         {children}
-        {categories.data.length > 0 && <Categories categories={categories} />}
+        {categories.error && (
+          <p className="error-message">{categories.error}</p>
+        )}
+        {items.error && (
+          <p className="error-message">{items.error}</p>
+        )}
+        {categories.data.length > 0 && !categories.error && !items.error && (
+          <Categories categories={categories} />
+        )}
         {isSearchActive &&
           items.status === "succeeded" &&
           items.data.length === 0 && (

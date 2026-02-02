@@ -1,34 +1,41 @@
 import { createSlice } from "@reduxjs/toolkit";
-import type { CategoryType } from "../../itemsTypes";
+import type { CategoryType } from "../../types";
+import type { PayloadAction } from "@reduxjs/toolkit";
 
 interface CategoriesState {
   status: "idle" | "loading" | "succeeded" | "failed";
   data: CategoryType[];
-  categoryId: number;
+  categoryId: number | null;
+  error: string | null;
 }
 
 const initialState: CategoriesState = {
   status: "idle",
   data: [],
-  categoryId: 0,
+  categoryId: null,
+  error: null,
 };
 
 const categoriesSlice = createSlice({
   name: "categories",
   initialState,
   reducers: {
-    setChosenCategoryId: (state, action) => {
+    setChosenCategoryId: (state, action: PayloadAction<number | null>) => {
       state.categoryId = action.payload;
     },
     getCategoriesRequired: (state) => {
       state.status = "loading";
+      state.error = null;
+      state.categoryId = null;
     },
-    getCategoriesSuccess: (state, action) => {
+    getCategoriesSuccess: (state, action: PayloadAction<CategoryType[]>) => {
       state.data = action.payload;
       state.status = "succeeded";
+      state.error = null;
     },
-    getCategoriesFailure: (state) => {
+    getCategoriesFailure: (state, action: PayloadAction<string>) => {
       state.status = "failed";
+      state.error = action.payload;
     },
   },
 });

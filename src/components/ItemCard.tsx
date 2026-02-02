@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import type { ItemType } from "../itemsTypes";
+import type { ItemType } from "../types";
 
 type ItemProps = {
   item: ItemType;

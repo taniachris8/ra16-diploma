@@ -1,4 +1,4 @@
-import type { CategoriesType, CategoryType } from "../itemsTypes";
+import type { CategoriesType, CategoryType } from "../types";
 import { useDispatch } from "react-redux";
 import { setChosenCategoryId } from "../state/reducers/categoriesSlice";
 
@@ -15,9 +15,9 @@ export function Categories({ categories }: CategoriesProps) {
         <ul className="catalog-categories nav justify-content-center">
           <li className="nav-item">
             <span
-              onClick={() => dispatch(setChosenCategoryId(0))}
+              onClick={() => dispatch(setChosenCategoryId(null))}
               className={
-                categories.categoryId === 0 ? "nav-link active" : "nav-link"
+                categories.categoryId === null ? "nav-link active" : "nav-link"
               }>
               Все
             </span>

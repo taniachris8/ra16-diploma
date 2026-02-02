@@ -1,17 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { fetchItemDetails } from "../api/itemsAPI";
-import type { ItemDetailsType } from "../itemsTypes";
+import type { ItemDetailsType } from "../types";
+import { addToCart } from "../state/reducers/cartSlice";
+import Overlay from "react-bootstrap/Overlay";
+import Tooltip from "react-bootstrap/Tooltip";
+import { getErrorMessage } from "../utils/getErrorMessage";
 import { Preloader } from "../components/Preloader";
 
 export function ItemPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const target = useRef(null);
 
   const [itemDetails, setItemDetails] = useState<ItemDetailsType | null>(null);
   const [loader, setLoader] = useState(false);
   const [selectedSize, setSelectedSize] = useState("");
-  const [quantity, setQuantity] = useState(1);
+  const [count, setCount] = useState(1);
+  const [showTooltip, setShowTooltip] = useState(false);
+  const [error, setError] = useState("");
 
   const displayDetail = (detail: string | number) => {
     return detail ? detail : "";
@@ -19,22 +28,29 @@ export function ItemPage() {
 
   const handleSelectSize = (size: string) => {
     setSelectedSize(size);
+    setShowTooltip(false);
   };
 
-  const handleClick = () => {
+  const handleAddToCart = () => {
+    if (!selectedSize) {
+      setShowTooltip(true);
+      return;
+    }
+    if (!itemDetails) return;
+    dispatch(addToCart({ ...itemDetails, selectedSize, count }));
     navigate("/cart");
   };
 
   const increment = () => {
-    if (quantity < 10) {
-      setQuantity(quantity + 1);
+    if (count < 10) {
+      setCount(count + 1);
     }
     return;
   };
 
   const decrement = () => {
-    if (quantity > 1) {
-      setQuantity(quantity - 1);
+    if (count > 1) {
+      setCount(count - 1);
     }
     return;
   };
@@ -48,14 +64,8 @@ export function ItemPage() {
         const itemDetails = await fetchItemDetails(id);
         if (!itemDetails) return;
         setItemDetails(itemDetails);
-      } catch (err: unknown) {
-        if (err instanceof Error) {
-          //  setError(err.message);
-          console.log(err.message);
-        } else {
-          console.log("Unknown error");
-          //  setError("Unknown error");
-        }
+      } catch (err) {
+        setError(getErrorMessage(err));
       } finally {
         setLoader(false);
       }
@@ -66,7 +76,8 @@ export function ItemPage() {
   return (
     <>
       {loader && <Preloader />}
-      {itemDetails && (
+      {error && <p className="error-message">{error}</p>}
+      {itemDetails && !error && (
         <section className="catalog-item">
           <h2 className="text-center">{itemDetails.title}</h2>
           <div className="row">
@@ -139,9 +150,7 @@ export function ItemPage() {
                           className="btn btn-secondary">
                           -
                         </button>
-                        <span className="btn btn-outline-primary">
-                          {quantity}
-                        </span>
+                        <span className="btn btn-outline-primary">{count}</span>
                         <button
                           onClick={increment}
                           className="btn btn-secondary">
@@ -151,11 +160,21 @@ export function ItemPage() {
                     </p>
                   </div>
                   <button
-                    onClick={handleClick}
-                    disabled={!selectedSize}
+                    onClick={handleAddToCart}
+                    ref={target}
                     className="btn btn-danger btn-block btn-lg">
                     В корзину
                   </button>
+                  <Overlay
+                    target={target.current}
+                    show={showTooltip}
+                    placement="right">
+                    {(props) => (
+                      <Tooltip id="overlay-example" {...props}>
+                        Выберите размер
+                      </Tooltip>
+                    )}
+                  </Overlay>
                 </>
               )}
             </div>

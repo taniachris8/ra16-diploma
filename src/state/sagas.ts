@@ -13,7 +13,7 @@ import {
   getCategoriesFailure,
 } from "./reducers/categoriesSlice";
 
-import type { CategoryType, ItemType } from "../itemsTypes";
+import type { CategoryType, ItemType } from "../types";
 
 import {
   fetchCategories,
@@ -22,6 +22,8 @@ import {
   fetchSearchedItems,
   fetchSearchedItemsByCategory,
 } from "../api/itemsAPI";
+
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 function* workGetItemsFetch() {
   const offset: number = yield select((state) => state.items.offset);
@@ -38,7 +40,7 @@ function* workGetItemsFetch() {
 
     if (isSearchActive) {
       data =
-        categoryId === 0
+        categoryId === null
           ? yield call(fetchSearchedItems, searchTerm, offset)
           : yield call(
               fetchSearchedItemsByCategory,
@@ -48,14 +50,14 @@ function* workGetItemsFetch() {
             );
     } else {
       data =
-        categoryId === 0
+        categoryId === null
           ? yield call(fetchItems, offset)
           : yield call(fetchItemsByCategory, categoryId, offset);
     }
 
     yield put(getItemsSuccess(data));
-  } catch {
-    yield put(getItemsFailure());
+  } catch (error) {
+    yield put(getItemsFailure(getErrorMessage(error)));
   }
 }
 
@@ -70,9 +72,8 @@ function* workGetCategoriesFetch() {
   try {
     const data: CategoryType[] = yield call(fetchCategories);
     yield put(getCategoriesSuccess(data));
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    yield put(getCategoriesFailure());
+    yield put(getCategoriesFailure(getErrorMessage(error)));
   }
 }
 

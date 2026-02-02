@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import type { ItemType } from "../../itemsTypes";
+import type { ItemType } from "../../types";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
 interface ItemsState {
@@ -8,6 +8,7 @@ interface ItemsState {
   offset: number;
   searchTerm: string;
   isSearchActive: boolean;
+  error: string | null;
 }
 
 const initialState: ItemsState = {
@@ -16,6 +17,7 @@ const initialState: ItemsState = {
   offset: 0,
   searchTerm: "",
   isSearchActive: false,
+  error: null,
 };
 
 const itemsSlice = createSlice({
@@ -27,6 +29,7 @@ const itemsSlice = createSlice({
       state.status = "loading";
       state.data = [];
       state.offset = 0;
+      state.error = null;
     },
     clearSearch: (state) => {
       state.searchTerm = "";
@@ -34,6 +37,7 @@ const itemsSlice = createSlice({
       state.status = "idle";
       state.data = [];
       state.offset = 0;
+      state.error = null;
     },
     setSearchTerm: (state, action) => {
       state.searchTerm = action.payload;
@@ -42,17 +46,21 @@ const itemsSlice = createSlice({
       state.status = "loading";
       state.data = [];
       state.offset = 0;
+      state.error = null;
     },
     getItemsLoadMore: (state) => {
       state.status = "loading";
+      state.error = null;
     },
     getItemsSuccess: (state, action: PayloadAction<ItemType[]>) => {
       state.data = [...state.data, ...action.payload];
       state.offset += action.payload.length;
       state.status = "succeeded";
+      state.error = null;
     },
-    getItemsFailure: (state) => {
+    getItemsFailure: (state, action: PayloadAction<string>) => {
       state.status = "failed";
+      state.error = action.payload;
     },
   },
 });

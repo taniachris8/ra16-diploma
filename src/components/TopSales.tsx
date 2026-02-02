@@ -1,5 +1,5 @@
 import { Preloader } from "./Preloader";
-import type { TopSalesType } from "../itemsTypes";
+import type { TopSalesType } from "../types";
 import { ItemCard } from "./ItemCard";
 
 type TopSalesProps = {

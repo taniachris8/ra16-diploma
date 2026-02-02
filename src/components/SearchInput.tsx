@@ -9,7 +9,7 @@ export function SearchInput() {
   const dispatch = useDispatch();
   const searchTerm = useSelector((state: RootState) => state.items.searchTerm);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const searchItems = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchTerm.trim()) {
       dispatch(startSearch());
@@ -20,7 +20,7 @@ export function SearchInput() {
 
   return (
     <>
-      <form className="catalog-search-form form-inline" onSubmit={handleSubmit}>
+      <form className="catalog-search-form form-inline" onSubmit={searchItems}>
         <input
           type="text"
           name="itemSearch"

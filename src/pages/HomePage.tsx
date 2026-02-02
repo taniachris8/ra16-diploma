@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import { fetchTopSales } from "../api/itemsAPI";
 import { TopSales } from "../components/TopSales";
 import { Catalog } from "../components/Catalog";
-import type { TopSalesType } from "../itemsTypes";
+import type { TopSalesType } from "../types";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export function HomePage() {
   const [topSales, setTopSales] = useState<TopSalesType>([]);
   const [topSalesLoader, setTopSalesLoader] = useState(false);
+  const [error, setError] = useState("");
 
   const loadTopSales = async () => {
     try {
@@ -14,14 +16,8 @@ export function HomePage() {
       const topSales = await fetchTopSales();
       if (topSales.length === 0) return;
       setTopSales(topSales);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        //  setError(err.message);
-        console.log(err.message);
-      } else {
-        console.log("Unknown error");
-        //  setError("Unknown error");
-      }
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setTopSalesLoader(false);
     }
@@ -33,8 +29,14 @@ export function HomePage() {
 
   return (
     <>
-      <TopSales topSales={topSales} topSalesLoader={topSalesLoader} />
-      <Catalog />
+      {error ? (
+        <p className="error-message">{error}</p>
+      ) : (
+        <>
+          <TopSales topSales={topSales} topSalesLoader={topSalesLoader} />
+          <Catalog />
+        </>
+      )}
     </>
   );
 }
